@@ -1,0 +1,34 @@
+{# Una nota en forma de tarjeta: texto y elementos de su lista (se pueden marcar desde aquí) y
+   acciones. Todas miden lo mismo: si no cabe, se difumina el final (planner.js marca .desborda)
+   y la nota completa se ve al abrirla. #}
+<article class="nota">
+  <div class="nota-cuerpo">
+  <a class="nota-enlace" href="{{ url_for('planner_notes.nota_editar', nota_id=nota.id) }}">
+    {% if nota.titulo %}<h3 class="nota-titulo">{{ nota.titulo }}</h3>{% endif %}
+    {% if nota.texto %}<p class="nota-texto">{{ nota.texto|truncate(900, True, '…', 0)|e|replace('\n', '<br>'|safe) }}</p>{% endif %}
+  </a>
+  {% if nota.pendientes %}
+  <ul class="nota-elementos">
+    {% for e in nota.pendientes %}
+    <li>
+      <form method="post" action="{{ url_for('planner_notes.elemento_toggle', elemento_id=e.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ ruta_actual() }}">
+        <button class="casilla" title="Marcar">{{ e.texto }}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  </div>
+  {% if nota.hechos %}<p class="nota-resumen">{{ nota.hechos|length }} marcado{{ '' if nota.hechos|length == 1 else 's' }}</p>{% endif %}
+  <div class="nota-acciones">
+    <form method="post" action="{{ url_for('planner_notes.nota_fijar', nota_id=nota.id) }}" class="en-linea">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ ruta_actual() }}">
+      <button class="btn-link" type="submit">{% if nota.fijada %}Desfijar{% else %}Fijar{% endif %}</button>
+    </form>
+    <a href="{{ url_for('planner_notes.nota_editar', nota_id=nota.id) }}">Abrir</a>
+    <a class="btn-peligro-link" href="{{ url_for('planner_notes.nota_borrar', nota_id=nota.id) }}" data-confirmar="la nota" data-nombre="{{ nota }}">Eliminar</a>
+  </div>
+</article>
