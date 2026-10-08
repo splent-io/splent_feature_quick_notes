@@ -1,0 +1,59 @@
+{% extends "calendars_base.html" %}
+{% block title %}{{ nota }}{% endblock %}
+{% block content %}
+{# Interior de una nota al estilo del detalle de tarea de Asana: barra de acciones, título
+   grande, el texto y la lista como «subtareas». El título y el texto van en el formulario
+   #nota-form (con el atributo form=, porque los elementos tienen sus propios formularios) y se
+   guardan solos al salir del campo (calendars.js). #}
+<form method="post" id="nota-form" data-autoguardar><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>
+
+<div class="tarjeta tarea-detalle nota-detalle">
+  <div class="detalle-barra">
+    <form method="post" action="{{ url_for('quick_notes.nota_fijar', nota_id=nota.id) }}" class="en-linea">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <button class="btn-completar {% if nota.fijada %}activo{% endif %}" type="submit">
+        <svg class="icono-chincheta" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>{% if nota.fijada %}Fijada arriba{% else %}Fijar arriba{% endif %}
+      </button>
+    </form>
+    <span class="estado-guardado" aria-live="polite"></span>
+    <a class="btn-peligro-link" href="{{ url_for('quick_notes.nota_borrar', nota_id=nota.id) }}" data-confirmar="la nota" data-nombre="{{ nota }}">Eliminar</a>
+    <a class="detalle-cerrar" href="{{ url_for('quick_notes.notas') }}" title="Volver a notas" aria-label="Volver a notas">×</a>
+  </div>
+
+  <input type="text" name="titulo" form="nota-form" class="detalle-titulo" maxlength="120"
+         value="{{ nota.titulo }}" placeholder="Nota sin título" aria-label="Título">
+
+  <textarea name="texto" id="texto" form="nota-form" class="detalle-descripcion" rows="4" data-autoalto
+            aria-label="Texto de la nota"
+            placeholder="Escribe lo que quieras…">{{ nota.texto }}</textarea>
+
+  <div class="subtareas">
+    {% if total %}
+    <div class="subtareas-cabecera">
+      <span class="contador">{{ hechos|length }} de {{ total }}</span>
+      {% if hechos %}
+      <form method="post" action="{{ url_for('quick_notes.nota_limpiar', nota_id=nota.id) }}" class="en-linea subtareas-limpiar">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn-link" type="submit">Borrar marcados</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+    <ul class="nota-lista" data-ordenar="{{ url_for('quick_notes.elementos_ordenar', nota_id=nota.id) }}">
+      {% for e in pendientes %}{% include "quick_notes/_elemento_nota.html" %}{% endfor %}
+      {% for e in hechos %}{% include "quick_notes/_elemento_nota.html" %}{% endfor %}
+    </ul>
+    <form method="post" action="{{ url_for('quick_notes.elemento_crear', nota_id=nota.id) }}" class="tarea-rapida elemento-nuevo" id="nuevo-elemento">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <span class="check check-falso" aria-hidden="true"></span>
+      <input type="text" name="texto" maxlength="200" required placeholder="Añadir elemento…" aria-label="Nuevo elemento">
+    </form>
+  </div>
+
+  <div class="acciones">
+    <button class="btn" type="submit" form="nota-form">Guardar cambios</button>
+    <a class="btn btn-sec" href="{{ url_for('quick_notes.notas') }}">Cancelar</a>
+  </div>
+</div>
+{% endblock %}

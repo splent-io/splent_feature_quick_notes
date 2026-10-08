@@ -1,0 +1,19 @@
+{# Un elemento de la lista de una nota: marcar, editar el texto en línea, borrar y (si está
+   pendiente) arrastrar para ordenar #}
+<li class="elemento {% if e.hecho %}hecho{% endif %}" {% if not e.hecho %}data-id="{{ e.id }}"{% endif %}>
+  <span class="asa{% if e.hecho %} asa-vacia{% endif %}" {% if not e.hecho %}title="Arrastra para reordenar"{% endif %} aria-hidden="true">⠿</span>
+  <form method="post" action="{{ url_for('quick_notes.elemento_toggle', elemento_id=e.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="check" title="{% if e.hecho %}Desmarcar{% else %}Marcar{% endif %}">{% if e.hecho %}✓{% endif %}</button>
+  </form>
+  <form method="post" action="{{ url_for('quick_notes.elemento_actualizar', elemento_id=e.id) }}" class="elemento-texto">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="text" name="texto" value="{{ e.texto }}" maxlength="200" aria-label="Elemento"
+           onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}"
+           onblur="if(this.value.trim() && this.value !== this.defaultValue) this.form.requestSubmit()">
+  </form>
+  <form method="post" action="{{ url_for('quick_notes.elemento_borrar', elemento_id=e.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="borrar btn-link" title="Quitar">×</button>
+  </form>
+</li>

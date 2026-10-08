@@ -3,7 +3,7 @@ requires = ["setuptools>=80.3.1", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "splent_feature_planner_notes"
+name = "splent_feature_quick_notes"
 version = "0.0.1"
 readme = "README.md"
 requires-python = ">=3.13"
@@ -30,30 +30,30 @@ cli_version = "1.25.1"
 # and provides.routes_manual (routes built from configuration at
 # registration time, which have no literal path to find in source).
 [tool.splent.contract]
-description = "planner_notes feature"
+description = "quick_notes feature"
 archetype = "full"
 
 [tool.splent.contract.provides]
 routes     = ["/cuaderno/", "/elementos/<int:elemento_id>/actualizar/", "/elementos/<int:elemento_id>/borrar/", "/elementos/<int:elemento_id>/toggle/", "/notas/", "/notas/<int:nota_id>/", "/notas/<int:nota_id>/borrar/", "/notas/<int:nota_id>/elementos/", "/notas/<int:nota_id>/elementos/ordenar/", "/notas/<int:nota_id>/fijar/", "/notas/<int:nota_id>/limpiar/"]
-blueprints = ["planner_notes_bp"]
+blueprints = ["quick_notes_bp"]
 models     = ["ElementoNota", "Nota"]
 commands   = []
-hooks      = ["planner.nav"]
+hooks      = ["calendars.nav"]
 services   = ["ElementoNotaService", "NotaService"]
 signals    = []
 translations = []
 docker     = []
 
 [tool.splent.contract.requires]
-features = ["auth", "planner_calendars"]
+features = ["auth", "calendars"]
 env_vars = []
 signals  = []
 
 [tool.splent.contract.extensible]
 services  = ["ElementoNotaService", "NotaService"]
-templates = ["hooks/nav_notas.html", "planner_notes/nota.html", "planner_notes/notas.html"]
+templates = ["hooks/nav_notas.html", "quick_notes/nota.html", "quick_notes/notas.html"]
 models    = ["ElementoNota", "Nota"]
-hooks     = ["planner.nav"]
+hooks     = ["calendars.nav"]
 routes    = true
 
 # ── Configuration ─────────────────────────────────────────────────────────────

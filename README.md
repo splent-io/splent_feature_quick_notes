@@ -1,6 +1,6 @@
-# splent_feature_planner_notes
+# splent_feature_quick_notes
 
-The `planner_notes` feature of a [SPLENT](https://splent.io) product line.
+The `quick_notes` feature of a [SPLENT](https://splent.io) product line.
 
 A SPLENT feature is a Python package that a product composes with others:
 its models, routes, services, templates and hooks are registered when the
@@ -11,21 +11,21 @@ product starts. What this feature provides and requires is listed in the
 ## Use it in a product
 
 ```bash
-splent feature:add splent_feature_planner_notes
+splent feature:add splent_feature_quick_notes
 ```
 
 ## Develop
 
 ```bash
-splent feature:test splent_feature_planner_notes
-splent feature:contract splent_feature_planner_notes
+splent feature:test splent_feature_quick_notes
+splent feature:contract splent_feature_quick_notes
 ```
 
 ## Release
 
 ```bash
-splent feature:release splent_feature_planner_notes --dry-run --bump patch
-splent feature:release splent_feature_planner_notes
+splent feature:release splent_feature_quick_notes --dry-run --bump patch
+splent feature:release splent_feature_quick_notes
 ```
 
 The first command rehearses the release and changes nothing. The second
