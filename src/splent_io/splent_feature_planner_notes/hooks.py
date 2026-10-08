@@ -8,4 +8,4 @@ def nav_notas():
     return render_template("hooks/nav_notas.html")
 
 
-register_template_hook("planner.nav", nav_notas, order=30)  # Tareas · Calendario · Notas · Calendarios
+register_template_hook("planner.nav", nav_notas, order=30)  # Tareas · Calendario · Notas · Mis calendarios
