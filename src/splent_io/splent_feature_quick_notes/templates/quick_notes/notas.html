@@ -13,12 +13,18 @@
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {% if error %}<ul class="errores"><li>{{ error }}</li></ul>{% endif %}
   <input type="text" name="titulo" maxlength="120" placeholder="Título" value="{{ titulo }}">
+  {% include "quick_notes/_barra_formato.html" %}
+  <div class="editor-nota" contenteditable="true" role="textbox" aria-multiline="true"
+       aria-label="Texto de la nota" data-placeholder="Escribe una nota…" hidden>{{ texto_html }}</div>
+  {# sin JavaScript se escribe aquí #}
   <textarea name="texto" rows="9" placeholder="Escribe una nota…">{{ texto }}</textarea>
   <div class="nota-nueva-pie">
-    <div class="acciones">
-      <button class="btn btn-sec" type="submit" name="lista">Guardar y añadir lista</button>
-      <button class="btn" type="submit">Guardar</button>
-    </div>
+    {# guarda la nota y lleva a ella para ir añadiendo los elementos de la lista #}
+    <button class="btn-link anadir-lista" type="submit" name="lista">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m5 8 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Añadir una lista
+    </button>
+    <button class="btn" type="submit">Guardar</button>
   </div>
 </form>
 

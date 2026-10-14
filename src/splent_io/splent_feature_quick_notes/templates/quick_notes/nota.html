@@ -24,9 +24,14 @@
   <input type="text" name="titulo" form="nota-form" class="detalle-titulo" maxlength="120"
          value="{{ nota.titulo }}" placeholder="Nota sin título" aria-label="Título">
 
+  {# Barra de formato (negrita…, color, alineación, listas) y texto de la nota (calendars.js): se escribe en el cuadro editable y el
+     HTML va al campo «texto» del formulario, que el servidor limpia al guardar (formato.py) #}
+  {% include "quick_notes/_barra_formato.html" %}
+  <div class="detalle-descripcion editor-nota" contenteditable="true" role="textbox" aria-multiline="true"
+       aria-label="Texto de la nota" data-placeholder="Escribe lo que quieras…" hidden>{{ nota.texto_html }}</div>
+  {# sin JavaScript se sigue escribiendo aquí (el HTML se ve tal cual, pero se guarda limpio) #}
   <textarea name="texto" id="texto" form="nota-form" class="detalle-descripcion" rows="4" data-autoalto
-            aria-label="Texto de la nota"
-            placeholder="Escribe lo que quieras…">{{ nota.texto }}</textarea>
+            aria-label="Texto de la nota" placeholder="Escribe lo que quieras…">{{ nota.texto }}</textarea>
 
   <div class="subtareas">
     {% if total %}
@@ -44,9 +49,9 @@
       {% for e in pendientes %}{% include "quick_notes/_elemento_nota.html" %}{% endfor %}
       {% for e in hechos %}{% include "quick_notes/_elemento_nota.html" %}{% endfor %}
     </ul>
-    <form method="post" action="{{ url_for('quick_notes.elemento_crear', nota_id=nota.id) }}" class="tarea-rapida elemento-nuevo" id="nuevo-elemento">
+    <form method="post" action="{{ url_for('quick_notes.elemento_crear', nota_id=nota.id) }}" class="elemento-nuevo" id="nuevo-elemento">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <span class="check check-falso" aria-hidden="true"></span>
+      <span class="elemento-punto" aria-hidden="true"></span>
       <input type="text" name="texto" maxlength="200" required placeholder="Añadir elemento…" aria-label="Nuevo elemento">
     </form>
   </div>

@@ -1,10 +1,11 @@
 from flask import flash, redirect, render_template, request, url_for
 from flask_login import current_user
+from markupsafe import Markup
 from splent_framework.services.service_locator import service_proxy
 from splent_io.splent_feature_auth.decorators import login_required
 from splent_io.splent_feature_calendars.utils import url_siguiente
 
-from splent_io.splent_feature_quick_notes import quick_notes_bp
+from splent_io.splent_feature_quick_notes import formato, quick_notes_bp
 
 notas_srv = service_proxy("NotaService")
 elementos_srv = service_proxy("ElementoNotaService")
@@ -16,9 +17,11 @@ def notas():
     """Notas en tarjetas (fijadas primero) y formulario para crear una al momento."""
     error = None
     if request.method == "POST":
-        nota, error = notas_srv.crear(current_user, request.form.get("titulo"), request.form.get("texto"))
+        # con «Añadir una lista» vale una nota vacía: lo que va a tener es la lista
+        nota, error = notas_srv.crear(current_user, request.form.get("titulo"), request.form.get("texto"),
+                                      con_lista="lista" in request.form)
         if nota:
-            # «Guardar y añadir lista» lleva a la nota para ir metiendo elementos
+            # «Añadir una lista» lleva a la nota para ir metiendo elementos
             if "lista" in request.form:
                 return redirect(url_for("quick_notes.nota_editar", nota_id=nota.id) + "#nuevo-elemento")
             return redirect(url_for("quick_notes.notas"))
@@ -26,6 +29,7 @@ def notas():
     lista = notas_srv.de_usuario(current_user, q)
     return render_template("quick_notes/notas.html", error=error, q=q,
                            titulo=request.form.get("titulo", ""), texto=request.form.get("texto", ""),
+                           texto_html=Markup(formato.limpiar(request.form.get("texto", ""))),
                            fijadas=[n for n in lista if n.fijada], otras=[n for n in lista if not n.fijada])
 
 

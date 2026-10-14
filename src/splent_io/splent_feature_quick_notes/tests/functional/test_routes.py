@@ -26,6 +26,11 @@ def test_crear_nota_y_guardar_y_anadir_lista(cliente):
         compra = Nota.query.filter_by(titulo="Compra").first().id
         assert Nota.query.count() == 2
     assert r.headers["Location"].endswith(f"/notas/{compra}/#nuevo-elemento")
+    # «Añadir una lista» vale aunque no se haya escrito nada; la nota nueva lleva la barra de formato
+    r = cliente.post("/notas/", data={"titulo": "", "texto": "", "lista": ""})
+    assert "#nuevo-elemento" in r.headers["Location"]
+    html = cliente.get("/notas/").data.decode()
+    assert "Añadir una lista" in html and "Guardar y añadir lista" not in html and 'class="formato-barra"' in html
 
 
 def test_lista_de_elementos(cliente):
@@ -87,3 +92,32 @@ def test_notas_privadas(cliente):
     for url in (f"/notas/{nid}/borrar/", f"/notas/{nid}/elementos/", f"/elementos/{eid}/toggle/",
                 f"/elementos/{eid}/borrar/", f"/notas/{nid}/elementos/ordenar/"):
         assert cliente.post(url, data={"texto": "x"}).status_code == 404
+
+
+def test_texto_con_formato(cliente):
+    with cliente.application.app_context():
+        nid = NotaService().crear(usuario("ana@example.com"), "Ideas", "")[0].id
+    entrar(cliente)
+    cliente.post(f"/notas/{nid}/", headers={"X-Autoguardado": "1"}, data={
+        "titulo": "Ideas", "texto": '<div style="text-align: center">Centrado</div><ul><li>uno</li></ul><script>x()</script>'})
+    with cliente.application.app_context():
+        assert Nota.query.get(nid).texto == '<div style="text-align:center">Centrado</div><ul><li>uno</li></ul>'
+    # la nota abre con la barra de formato y su texto; la tarjeta lo enseña con formato
+    nota = cliente.get(f"/notas/{nid}/").data.decode()
+    assert 'class="formato-barra"' in nota and '<div style="text-align:center">Centrado</div>' in nota
+    assert "<ul><li>uno</li></ul>" in cliente.get("/notas/").data.decode()
+
+
+def test_buscar_en_el_texto_que_se_lee(cliente):
+    with cliente.application.app_context():
+        ana = usuario("ana@example.com")
+        NotaService().crear(ana, "Compra", '<div style="text-align: center">Ho<b>la</b>, pan &amp; leche y una canción</div>')
+        NotaService().crear(ana, "Otra", "Nada que ver")
+    entrar(cliente)
+
+    def encontradas(q):
+        html = cliente.get("/notas/", query_string={"q": q}).data.decode()
+        return [t for t in ("Compra", "Otra") if f'class="nota-titulo">{t}<' in html]
+    assert encontradas("hola") == ["Compra"]  # aunque «la» vaya en negrita
+    assert encontradas("pan & leche") == ["Compra"] and encontradas("CANCION") == ["Compra"]
+    assert encontradas("style") == [] and encontradas("div") == []  # el HTML del formato no cuenta

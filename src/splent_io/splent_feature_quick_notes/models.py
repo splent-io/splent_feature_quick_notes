@@ -1,7 +1,10 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from markupsafe import Markup
 from splent_framework.db import db
+
+from splent_io.splent_feature_quick_notes import formato
 
 
 def ahora():
@@ -10,7 +13,8 @@ def ahora():
 
 
 class Nota(db.Model):
-    """Nota privada de un usuario: texto libre y, opcionalmente, una lista de elementos para marcar."""
+    """Nota privada de un usuario: texto con formato (HTML limpio, ver formato.py) y,
+    opcionalmente, una lista de elementos para marcar."""
 
     __tablename__ = "nota"
 
@@ -27,7 +31,16 @@ class Nota(db.Model):
                                 passive_deletes=True, order_by="(ElementoNota.orden, ElementoNota.id)")
 
     def __str__(self):
-        return self.titulo or self.texto[:40] or "Nota sin título"
+        return self.titulo or self.texto_plano[:40] or "Nota sin título"
+
+    @property
+    def texto_html(self):
+        """El texto con su formato, listo para pintar (limpio otra vez, por si acaso)."""
+        return Markup(formato.limpiar(self.texto))
+
+    @property
+    def texto_plano(self):
+        return formato.plano(formato.limpiar(self.texto))
 
     def __repr__(self):
         return f"Nota<{self.id} {self}>"

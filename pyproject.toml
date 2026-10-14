@@ -11,7 +11,7 @@ license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
-
+    "nh3",  # limpia el HTML del texto con formato de las notas
 ]
 
 [tool.setuptools]

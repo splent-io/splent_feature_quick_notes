@@ -2,6 +2,7 @@ from flask import abort
 from splent_framework.db import db
 from splent_framework.services.BaseService import BaseService
 
+from splent_io.splent_feature_quick_notes import formato
 from splent_io.splent_feature_quick_notes.models import ElementoNota, Nota, ahora
 from splent_io.splent_feature_quick_notes.repositories import ElementoNotaRepository, NotaRepository
 
@@ -25,15 +26,16 @@ class NotaService(BaseService):
             abort(404)
         return nota
 
-    def crear(self, user, titulo, texto):
-        """Devuelve (nota, None) o (None, error) si no hay ni título ni texto."""
-        titulo, texto = (titulo or "").strip()[:120], texto or ""
-        if not titulo and not texto.strip():
+    def crear(self, user, titulo, texto, con_lista=False):
+        """Devuelve (nota, None) o (None, error) si no hay ni título ni texto (salvo que se cree para
+        añadirle una lista). El texto se guarda con su formato, limpio (formato.limpiar)."""
+        titulo, texto = (titulo or "").strip()[:120], formato.limpiar(texto)
+        if not titulo and not texto and not con_lista:
             return None, "Escribe un título o algo de texto."
         return self.create(user_id=user.id, titulo=titulo, texto=texto), None
 
     def guardar(self, nota, titulo, texto):
-        nota.titulo, nota.texto = (titulo or "").strip()[:120], texto or ""
+        nota.titulo, nota.texto = (titulo or "").strip()[:120], formato.limpiar(texto)
         db.session.commit()
 
     def fijar(self, nota):

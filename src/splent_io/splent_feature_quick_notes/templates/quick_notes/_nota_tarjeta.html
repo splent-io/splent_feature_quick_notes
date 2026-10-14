@@ -5,7 +5,7 @@
   <div class="nota-cuerpo">
   <a class="nota-enlace" href="{{ url_for('quick_notes.nota_editar', nota_id=nota.id) }}">
     {% if nota.titulo %}<h3 class="nota-titulo">{{ nota.titulo }}</h3>{% endif %}
-    {% if nota.texto %}<p class="nota-texto">{{ nota.texto|truncate(900, True, '…', 0)|e|replace('\n', '<br>'|safe) }}</p>{% endif %}
+    {% if nota.texto %}<div class="nota-texto">{{ nota.texto_html }}</div>{% endif %}
   </a>
   {% if nota.pendientes %}
   <ul class="nota-elementos">
