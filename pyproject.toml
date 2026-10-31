@@ -12,6 +12,7 @@ license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
     "nh3",
+    "splent_framework>=1.30.0",
 ]
 
 [tool.setuptools]

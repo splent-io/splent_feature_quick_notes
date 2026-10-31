@@ -1,15 +1,13 @@
-from datetime import datetime
-from zoneinfo import ZoneInfo
-
 from markupsafe import Markup
 from splent_framework.db import db
+from splent_framework.site import local_now
 
 from splent_io.splent_feature_quick_notes import formato
 
 
 def ahora():
-    """Fecha y hora actuales en Madrid, sin zona."""
-    return datetime.now(ZoneInfo("Europe/Madrid")).replace(tzinfo=None)
+    """Fecha y hora actuales en la hora del sitio (TIMEZONE), sin zona."""
+    return local_now(naive=True)
 
 
 class Nota(db.Model):
