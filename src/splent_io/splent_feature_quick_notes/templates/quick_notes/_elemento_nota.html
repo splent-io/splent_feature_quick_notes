@@ -9,8 +9,7 @@
   <form method="post" action="{{ url_for('quick_notes.elemento_actualizar', elemento_id=e.id) }}" class="elemento-texto">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="text" name="texto" value="{{ e.texto }}" maxlength="200" aria-label="Elemento"
-           onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}"
-           onblur="if(this.value.trim() && this.value !== this.defaultValue) this.form.requestSubmit()">
+           data-submit-on-blur>
   </form>
   <form method="post" action="{{ url_for('quick_notes.elemento_borrar', elemento_id=e.id) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
