@@ -1,4 +1,4 @@
-from flask import flash, redirect, render_template, request, url_for
+from flask import abort, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user
 from markupsafe import Markup
 from splent_framework.services.service_locator import service_proxy
@@ -11,26 +11,44 @@ notas_srv = service_proxy("NotaService")
 elementos_srv = service_proxy("ElementoNotaService")
 
 
-@quick_notes_bp.route("/notas/", methods=["GET", "POST"])
+@quick_notes_bp.route("/notas/", methods=["GET"])
 @login_required
 def notas():
-    """Notas en tarjetas (fijadas primero) y formulario para crear una al momento."""
+    """Filas al estilo de las notas del móvil (fijadas primero), con una pestaña para las notas de
+    texto y otra para las listas; la elegida se recuerda en la sesión."""
+    tipo = request.args.get("tipo")
+    if tipo in ("notas", "listas"):
+        session["tipo_notas"] = tipo
+    else:
+        tipo = session.get("tipo_notas", "notas")
+    q = request.args.get("q", "").strip()
+    todas = notas_srv.de_usuario(current_user, q)
+    de_texto, listas = [n for n in todas if not n.es_lista], [n for n in todas if n.es_lista]
+    return render_template("quick_notes/notas.html", q=q, tipo=tipo, de_texto=de_texto, listas=listas,
+                           filas=listas if tipo == "listas" else de_texto)
+
+
+@quick_notes_bp.route("/notas/nueva/", methods=["GET", "POST"])
+@login_required
+def nota_nueva():
+    """Lo que abre «+ Nueva nota»: una nota se escribe aquí mismo."""
     error = None
     if request.method == "POST":
-        # con «Añadir una lista» vale una nota vacía: lo que va a tener es la lista
-        nota, error = notas_srv.crear(current_user, request.form.get("titulo"), request.form.get("texto"),
-                                      con_lista="lista" in request.form)
+        nota, error = notas_srv.crear(current_user, request.form.get("titulo"), request.form.get("texto"))
         if nota:
-            # «Añadir una lista» lleva a la nota para ir metiendo elementos
-            if "lista" in request.form:
-                return redirect(url_for("quick_notes.nota_editar", nota_id=nota.id) + "#nuevo-elemento")
-            return redirect(url_for("quick_notes.notas"))
-    q = request.args.get("q", "").strip()
-    lista = notas_srv.de_usuario(current_user, q)
-    return render_template("quick_notes/notas.html", error=error, q=q,
-                           titulo=request.form.get("titulo", ""), texto=request.form.get("texto", ""),
-                           texto_html=Markup(formato.limpiar(request.form.get("texto", ""))),
-                           fijadas=[n for n in lista if n.fijada], otras=[n for n in lista if not n.fijada])
+            return redirect(url_for("quick_notes.notas", tipo="notas"))
+    return render_template("quick_notes/nota_nueva.html", error=error, titulo=request.form.get("titulo", ""),
+                           texto=request.form.get("texto", ""),
+                           texto_html=Markup(formato.limpiar(request.form.get("texto", ""))))
+
+
+@quick_notes_bp.route("/listas/nueva/", methods=["POST"])
+@login_required
+def lista_nueva():
+    """«+ Nueva lista»: la crea vacía y la abre para ir metiendo elementos."""
+    lista, _ = notas_srv.crear(current_user, "", "", es_lista=True)
+    session["tipo_notas"] = "listas"
+    return redirect(url_for("quick_notes.nota_editar", nota_id=lista.id) + "#nuevo-elemento")
 
 
 @quick_notes_bp.route("/cuaderno/", methods=["GET"])
@@ -68,9 +86,9 @@ def nota_borrar(nota_id):
     nota = notas_srv.propia_or_404(current_user, nota_id)
     if request.method == "POST":
         notas_srv.borrar(nota)
-        flash("Nota eliminada.", "success")
+        flash(f"{nota.nombre_tipo.capitalize()} eliminada.", "success")
         return redirect(url_for("quick_notes.notas"))
-    return render_template("calendars/confirmar_borrar.html", objeto=str(nota), tipo="la nota",
+    return render_template("calendars/confirmar_borrar.html", objeto=str(nota), tipo=f"la {nota.nombre_tipo}",
                            volver=url_for("quick_notes.notas"))
 
 
@@ -87,6 +105,8 @@ def nota_limpiar(nota_id):
 @login_required
 def elemento_crear(nota_id):
     nota = notas_srv.propia_or_404(current_user, nota_id)
+    if not nota.es_lista:  # las notas son solo texto
+        abort(404)
     error = elementos_srv.crear(nota, request.form.get("texto"))
     if error:
         flash(error, "error")

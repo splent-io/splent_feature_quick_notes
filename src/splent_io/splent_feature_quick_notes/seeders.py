@@ -11,6 +11,6 @@ class NotasSeeder(BaseSeeder):
         for user in User.query.all():
             if Nota.query.filter_by(user_id=user.id).first():
                 continue
-            compra = Nota(user_id=user.id, titulo="Compra")
+            compra = Nota(user_id=user.id, titulo="Compra", es_lista=True)
             self.seed([compra])
             self.seed([ElementoNota(nota_id=compra.id, texto=t, orden=i) for i, t in enumerate(["Pan", "Leche", "Café"], 1)])

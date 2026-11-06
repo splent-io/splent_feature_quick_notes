@@ -19,6 +19,6 @@ def test_fijadas_primero_busqueda_y_lista(cliente):
         pan = ElementoNota.query.filter_by(texto="Pan").first()
         elementos.alternar(pan)
         n = notas.de_usuario(ana, "nueva")[0]
-        assert ([e.texto for e in n.pendientes], [e.texto for e in n.hechos]) == (["Tomates"], ["Pan"])
+        assert ([e.texto for e in n.elementos if not e.hecho], [e.texto for e in n.elementos if e.hecho]) == (["Tomates"], ["Pan"])
         notas.limpiar(n)
         assert [e.texto for e in n.elementos] == ["Tomates"]

@@ -1,0 +1,18 @@
+{# Una nota en su fila, como en las notas del móvil: título (con chincheta si está fijada), cuándo se
+   editó y vista previa. Al pasar por encima salen fijar y eliminar. #}
+<li class="fila-nota">
+  <a class="fila-nota-enlace" href="{{ url_for('quick_notes.nota_editar', nota_id=nota.id) }}">
+    <span class="fila-nota-titulo">{% if nota.fijada %}<span class="fila-nota-fijada" title="Fijada">{% include "quick_notes/_chincheta.html" %}</span>{% endif %}<span>{{ nota }}</span></span>
+    <span class="fila-nota-meta"><span class="fila-nota-cuando">{{ nota.cuando }}</span>{% if nota.vista_previa %} · {{ nota.vista_previa }}{% endif %}</span>
+  </a>
+  <div class="fila-nota-acciones">
+    <form method="post" action="{{ url_for('quick_notes.nota_fijar', nota_id=nota.id) }}" class="en-linea">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ ruta_actual() }}">
+      <button class="fila-nota-accion{% if nota.fijada %} activo{% endif %}" type="submit" title="{{ 'Desfijar' if nota.fijada else 'Fijar' }}" aria-label="{{ 'Desfijar' if nota.fijada else 'Fijar' }} {{ nota }}">{% include "quick_notes/_chincheta.html" %}</button>
+    </form>
+    <a class="fila-nota-accion fila-nota-borrar" href="{{ url_for('quick_notes.nota_borrar', nota_id=nota.id) }}" data-confirmar="la {{ nota.nombre_tipo }}" data-nombre="{{ nota }}" title="Eliminar" aria-label="Eliminar {{ nota }}">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.7 8.5h6.6l.7-8.5M6.8 7v4M9.2 7v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+</li>

@@ -1,5 +1,6 @@
 {% extends "calendars_base.html" %}
 {% block title %}{{ nota }}{% endblock %}
+{% block breadcrumb %}{% from "calendars/_migas.html" import migas %}{{ migas([("Listas", url_for("quick_notes.notas", tipo="listas")) if nota.es_lista else ("Notas", url_for("quick_notes.notas", tipo="notas")), (nota|string, None)]) }}{% endblock %}
 {% block content %}
 {# Interior de una nota al estilo del detalle de tarea de Asana: barra de acciones, título
    grande, el texto y la lista como «subtareas». El título y el texto van en el formulario
@@ -13,26 +14,28 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="next" value="{{ request.path }}">
       <button class="btn-completar {% if nota.fijada %}activo{% endif %}" type="submit">
-        <svg class="icono-chincheta" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>{% if nota.fijada %}Fijada arriba{% else %}Fijar arriba{% endif %}
+        {% include "quick_notes/_chincheta.html" %}{% if nota.fijada %}Fijada arriba{% else %}Fijar arriba{% endif %}
       </button>
     </form>
     <span class="estado-guardado" aria-live="polite"></span>
-    <a class="btn-peligro-link" href="{{ url_for('quick_notes.nota_borrar', nota_id=nota.id) }}" data-confirmar="la nota" data-nombre="{{ nota }}">Eliminar</a>
+    <a class="btn-peligro-link" href="{{ url_for('quick_notes.nota_borrar', nota_id=nota.id) }}" data-confirmar="la {{ nota.nombre_tipo }}" data-nombre="{{ nota }}">Eliminar</a>
     <a class="detalle-cerrar" href="{{ url_for('quick_notes.notas') }}" title="Volver a notas" aria-label="Volver a notas">×</a>
   </div>
 
   <input type="text" name="titulo" form="nota-form" class="detalle-titulo" maxlength="120"
-         value="{{ nota.titulo }}" placeholder="Nota sin título" aria-label="Título">
+         value="{{ nota.titulo }}" placeholder="{{ nota.nombre_tipo|capitalize }} sin título" aria-label="Título">
 
   {# Barra de formato (negrita…, color, alineación, listas) y texto de la nota (calendars.js): se escribe en el cuadro editable y el
      HTML va al campo «texto» del formulario, que el servidor limpia al guardar (formato.py) #}
   {% include "quick_notes/_barra_formato.html" %}
   <div class="detalle-descripcion editor-nota" contenteditable="true" role="textbox" aria-multiline="true"
-       aria-label="Texto de la nota" data-placeholder="Escribe lo que quieras…" hidden>{{ nota.texto_html }}</div>
+       aria-label="{{ 'Descripción de la lista' if nota.es_lista else 'Texto de la nota' }}" data-placeholder="{{ 'Añade una descripción si hace falta…' if nota.es_lista else 'Escribe lo que quieras…' }}" hidden>{{ nota.texto_html }}</div>
   {# sin JavaScript se sigue escribiendo aquí (el HTML se ve tal cual, pero se guarda limpio) #}
   <textarea name="texto" id="texto" form="nota-form" class="detalle-descripcion" rows="4" data-autoalto
-            aria-label="Texto de la nota" placeholder="Escribe lo que quieras…">{{ nota.texto }}</textarea>
+            aria-label="{{ 'Descripción de la lista' if nota.es_lista else 'Texto de la nota' }}" placeholder="{{ 'Añade una descripción si hace falta…' if nota.es_lista else 'Escribe lo que quieras…' }}">{{ nota.texto }}</textarea>
 
+  {# solo las listas tienen elementos; las notas son solo texto #}
+  {% if nota.es_lista %}
   <div class="subtareas">
     {% if total %}
     <div class="subtareas-cabecera">
@@ -55,6 +58,7 @@
       <input type="text" name="texto" maxlength="200" required placeholder="Añadir elemento…" aria-label="Nuevo elemento">
     </form>
   </div>
+  {% endif %}
 
   <div class="acciones">
     <button class="btn" type="submit" form="nota-form">Guardar cambios</button>

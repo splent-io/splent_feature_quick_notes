@@ -14,11 +14,7 @@ class NotaService(BaseService):
         super().__init__(NotaRepository())
 
     def de_usuario(self, user, q=""):
-        notas = self.repository.de_usuario(user.id, q.strip())
-        for n in notas:
-            n.pendientes = [e for e in n.elementos if not e.hecho]
-            n.hechos = [e for e in n.elementos if e.hecho]
-        return notas
+        return self.repository.de_usuario(user.id, q.strip())
 
     def propia_or_404(self, user, nota_id):
         nota = self.repository.get_by_id(nota_id)
@@ -26,20 +22,21 @@ class NotaService(BaseService):
             abort(404)
         return nota
 
-    def crear(self, user, titulo, texto, con_lista=False):
-        """Devuelve (nota, None) o (None, error) si no hay ni título ni texto (salvo que se cree para
-        añadirle una lista). El texto se guarda con su formato, limpio (formato.limpiar)."""
+    def crear(self, user, titulo, texto, es_lista=False):
+        """Devuelve (nota, None) o (None, error) si no hay ni título ni texto (una lista sí puede nacer
+        vacía: lo suyo son los elementos). El texto se guarda con su formato, limpio (formato.limpiar)."""
         titulo, texto = (titulo or "").strip()[:120], formato.limpiar(texto)
-        if not titulo and not texto and not con_lista:
+        if not titulo and not texto and not es_lista:
             return None, "Escribe un título o algo de texto."
-        return self.create(user_id=user.id, titulo=titulo, texto=texto), None
+        return self.create(user_id=user.id, titulo=titulo, texto=texto, es_lista=es_lista), None
 
     def guardar(self, nota, titulo, texto):
         nota.titulo, nota.texto = (titulo or "").strip()[:120], formato.limpiar(texto)
         db.session.commit()
 
     def fijar(self, nota):
-        nota.fijada = not nota.fijada
+        """Fijar no es editar: la fecha de la última edición no cambia."""
+        Nota.query.filter_by(id=nota.id).update({"fijada": not nota.fijada, "actualizada": nota.actualizada})
         db.session.commit()
 
     def borrar(self, nota):
